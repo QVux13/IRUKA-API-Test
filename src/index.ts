@@ -2,6 +2,8 @@ import express, { Application, Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import { connectDatabase } from './config/database';
+import authRoutes from './routes/auth.routes';
+import childRoutes from './routes/child.routes';
 
 // Load environment variables
 dotenv.config();
@@ -22,8 +24,8 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 
 // Health check endpoint
 app.get('/health', (req: Request, res: Response) => {
-  res.json({
-    status: 'OK',
+  res.json({ 
+    status: 'OK', 
     timestamp: new Date().toISOString(),
     environment: process.env.NODE_ENV || 'development'
   });
@@ -31,11 +33,13 @@ app.get('/health', (req: Request, res: Response) => {
 
 // Root endpoint
 app.get('/', (req: Request, res: Response) => {
-  res.json({
-    message: 'Welcome to IRUKA Backend API',
+  res.json({ 
+    message: '🦈 Welcome to IRUKA Backend API',
     version: process.env.API_VERSION || 'v1',
     endpoints: {
       health: '/health',
+      auth: '/auth',
+      children: '/children',
       path: '/api/path',
       session: '/api/session',
       progress: '/api/progress'
@@ -43,12 +47,16 @@ app.get('/', (req: Request, res: Response) => {
   });
 });
 
+// Mount routes
+app.use('/auth', authRoutes);
+app.use('/children', childRoutes);
+
 // Error handling middleware
 app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
   console.error('❌ Error:', err.message);
   console.error(err.stack);
-
-  res.status(500).json({
+  
+  res.status(500).json({ 
     success: false,
     error: err.message || 'Internal Server Error'
   });
@@ -56,7 +64,7 @@ app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
 
 // 404 handler
 app.use((req: Request, res: Response) => {
-  res.status(404).json({
+  res.status(404).json({ 
     success: false,
     error: 'Route not found',
     path: req.path
@@ -70,7 +78,7 @@ const startServer = async () => {
   try {
     // Connect to database
     await connectDatabase();
-
+    
     // Start listening
     app.listen(PORT, () => {
       console.log('\n🚀 Server is running');

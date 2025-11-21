@@ -20,7 +20,7 @@ export type SessionStatus = 'in_progress' | 'completed' | 'abandoned';
 // API Response wrapper
 export interface ApiResponse<T = any> {
   success: boolean;
-  data?: T;
+  data?: any;
   error?: string;
   message?: string;
 }
