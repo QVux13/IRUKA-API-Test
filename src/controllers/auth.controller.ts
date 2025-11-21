@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { Parent } from '../models/parent.model';
+import { Child } from '../models/child.model';
 import { ApiResponse } from '../types';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your_jwt_secret_key_change_in_production';
@@ -14,7 +15,6 @@ export const register = async (
   try {
     const { email, password, name, phone } = req.body;
 
-    // Check if parent already exists
     const existingParent = await Parent.findOne({ email });
     if (existingParent) {
       res.status(400).json({
@@ -24,7 +24,6 @@ export const register = async (
       return;
     }
 
-    // Create new parent
     const parent = await Parent.create({
       email,
       password,
@@ -32,7 +31,6 @@ export const register = async (
       phone
     });
 
-    // Generate JWT token
     const token = jwt.sign(
       { userId: parent._id, role: 'parent' },
       JWT_SECRET,
@@ -65,7 +63,6 @@ export const login = async (
   try {
     const { email, password } = req.body;
 
-    // Find parent and include password field
     const parent = await Parent.findOne({ email }).select('+password');
     if (!parent) {
       res.status(401).json({
@@ -75,7 +72,6 @@ export const login = async (
       return;
     }
 
-    // Check if account is active
     if (!parent.isActive) {
       res.status(403).json({
         success: false,
@@ -84,7 +80,6 @@ export const login = async (
       return;
     }
 
-    // Verify password
     const isPasswordValid = await parent.comparePassword(password);
     if (!isPasswordValid) {
       res.status(401).json({
@@ -94,11 +89,9 @@ export const login = async (
       return;
     }
 
-    // Update last login
     parent.lastLogin = new Date();
     await parent.save();
 
-    // Generate JWT token
     const token = jwt.sign(
       { userId: parent._id, role: 'parent' },
       JWT_SECRET,
@@ -132,7 +125,9 @@ export const getMe = async (
   try {
     const userId = (req as any).user?.userId;
 
-    const parent = await Parent.findById(userId).populate('children', 'name age avatar currentLevel');
+    const parent = await Parent.findById(userId)
+      .populate('children', 'name age avatar currentLevel');
+    
     if (!parent) {
       res.status(404).json({
         success: false,

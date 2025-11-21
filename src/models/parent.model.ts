@@ -71,7 +71,6 @@ const parentSchema = new Schema<IParent>(
 );
 
 // Indexes
-parentSchema.index({ email: 1 });
 parentSchema.index({ isActive: 1 });
 
 // Hash password before saving
