@@ -108,11 +108,24 @@
 
 ### 2.1 Lựa Chọn: MongoDB
 
-**Lý do chọn MongoDB:**
-- ✅ Schema linh hoạt cho activities đa dạng
-- ✅ Native support cho nested data
-- ✅ Phát triển nhanh (MVP)
-- ✅ Dễ scale horizontal
+**Lý do chọn NoSQL:**
+
+| Tiêu chí | MongoDB | PostgreSQL |
+|---------|---------|-----------|
+| Schema flexibility | ✅ Dễ thay đổi | ❌ Cần migration |
+| Nested data | ✅ Native support | ⚠️ Cần JSONB |
+| Development speed | ✅ Nhanh (MVP) | ❌ Chậm hơn |
+| Relationships | ⚠️ Manual populate | ✅ Foreign keys |
+| Transactions | ⚠️ Cơ bản | ✅ ACID mạnh |
+| Scaling | ✅ Horizontal | ⚠️ Vertical |
+
+**Kết luận**: MongoDB phù hợp cho MVP này vì:
+1. Activities có nhiều dạng khác nhau → schema linh hoạt
+2. Session data có tính chất nested
+3. Ít cần transactions phức tạp
+4. Đọc nhiều hơn ghi (báo cáo)
+5. Phát triển nhanh (MVP)
+6. Dễ scale horizontal
 
 ---
 
