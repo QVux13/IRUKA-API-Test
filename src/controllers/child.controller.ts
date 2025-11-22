@@ -3,11 +3,7 @@ import { Child } from '../models/child.model';
 import { Parent } from '../models/parent.model';
 import { ApiResponse, AuthRequest } from '../types';
 
-/**
- * @desc    Create a new child profile
- * @route   POST /children
- * @access  Private (Parent only)
- */
+
 export const createChild = async (
   req: Request,
   res: Response,
@@ -63,11 +59,6 @@ export const createChild = async (
   }
 };
 
-/**
- * @desc    Get all children of current parent
- * @route   GET /children
- * @access  Private (Parent only)
- */
 export const getChildren = async (
   req: Request,
   res: Response,
@@ -82,7 +73,7 @@ export const getChildren = async (
 
     res.json({
       success: true,
-      data: { 
+      data: {
         children,
         count: children.length
       }
@@ -92,11 +83,6 @@ export const getChildren = async (
   }
 };
 
-/**
- * @desc    Get single child by ID
- * @route   GET /children/:id
- * @access  Private (Parent only)
- */
 export const getChildById = async (
   req: Request,
   res: Response,
@@ -125,11 +111,6 @@ export const getChildById = async (
   }
 };
 
-/**
- * @desc    Update child profile
- * @route   PUT /children/:id
- * @access  Private (Parent only)
- */
 export const updateChild = async (
   req: Request,
   res: Response,
@@ -176,11 +157,6 @@ export const updateChild = async (
   }
 };
 
-/**
- * @desc    Delete child profile
- * @route   DELETE /children/:id
- * @access  Private (Parent only)
- */
 export const deleteChild = async (
   req: Request,
   res: Response,

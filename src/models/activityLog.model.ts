@@ -2,63 +2,79 @@ import mongoose, { Document, Schema } from 'mongoose';
 
 export interface IActivityLog extends Document {
   sessionId: mongoose.Types.ObjectId;
-  activityId: mongoose.Types.ObjectId;
-  childAnswer: string | number | boolean | string[];
+  childId: mongoose.Types.ObjectId;
+  lessonId: mongoose.Types.ObjectId;
+  activityIndex: number;
+  activityType: string;
+  activityTitle: string;
   isCorrect: boolean;
-  timeSpent: number;
-  attempts: number;
-  hintsUsed: number;
+  timeTaken: number;
+  answer?: any;
+  feedback?: string;
   timestamp: Date;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 const activityLogSchema = new Schema<IActivityLog>(
   {
-    sessionId: { 
-      type: Schema.Types.ObjectId, 
-      ref: 'Session', 
-      required: [true, 'Session ID is required']
+    sessionId: {
+      type: Schema.Types.ObjectId,
+      ref: 'Session',
+      required: true
     },
-    activityId: { 
-      type: Schema.Types.ObjectId, 
-      ref: 'Activity', 
-      required: [true, 'Activity ID is required']
+    childId: {
+      type: Schema.Types.ObjectId,
+      ref: 'Child',
+      required: true
     },
-    childAnswer: { 
-      type: Schema.Types.Mixed, 
-      required: [true, 'Child answer is required']
+    lessonId: {
+      type: Schema.Types.ObjectId,
+      ref: 'Lesson',
+      required: true
     },
-    isCorrect: { 
-      type: Boolean, 
-      required: [true, 'isCorrect is required']
+    activityIndex: {
+      type: Number,
+      required: true,
+      min: 0
     },
-    timeSpent: { 
-      type: Number, 
-      required: [true, 'Time spent is required'],
-      min: [0, 'Time spent cannot be negative']
+    activityType: {
+      type: String,
+      required: true,
+      enum: ['warm-up', 'exercise', 'quiz', 'game', 'review']
     },
-    attempts: { 
-      type: Number, 
-      default: 1,
-      min: [1, 'Attempts must be at least 1']
+    activityTitle: {
+      type: String,
+      required: true
     },
-    hintsUsed: { 
-      type: Number, 
-      default: 0,
-      min: [0, 'Hints used cannot be negative']
+    isCorrect: {
+      type: Boolean,
+      required: true
     },
-    timestamp: { 
-      type: Date, 
-      default: Date.now 
+    timeTaken: {
+      type: Number,
+      required: true,
+      min: 0 // in seconds
+    },
+    answer: {
+      type: Schema.Types.Mixed
+    },
+    feedback: {
+      type: String
+    },
+    timestamp: {
+      type: Date,
+      default: Date.now
     }
   },
-  { 
-    timestamps: false 
+  {
+    timestamps: true
   }
 );
 
 // Indexes
-activityLogSchema.index({ sessionId: 1 });
-activityLogSchema.index({ activityId: 1 });
-activityLogSchema.index({ sessionId: 1, activityId: 1, timestamp: 1 });
+activityLogSchema.index({ sessionId: 1, activityIndex: 1 });
+activityLogSchema.index({ childId: 1, timestamp: -1 });
+activityLogSchema.index({ lessonId: 1 });
 
 export const ActivityLog = mongoose.model<IActivityLog>('ActivityLog', activityLogSchema);

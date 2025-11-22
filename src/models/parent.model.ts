@@ -29,7 +29,7 @@ const parentSchema = new Schema<IParent>(
       type: String,
       required: [true, 'Password is required'],
       minlength: [6, 'Password must be at least 6 characters'],
-      select: false // Don't return password by default
+      select: false
     },
     name: {
       type: String,
@@ -61,7 +61,6 @@ const parentSchema = new Schema<IParent>(
     toJSON: { 
       virtuals: true,
       transform: function(doc, ret) {
-        // Remove password from the output
         delete (ret as any).password;
         return ret;
       }
