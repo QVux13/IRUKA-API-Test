@@ -1,0 +1,207 @@
+{
+  "info": {
+    "name": "IRUKA - Session Management",
+    "description": "API Collection for learning sessions",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Session Flow",
+      "item": [
+        {
+          "name": "1. Start Session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.environment.set(\"session_id\", jsonData.data.session._id);",
+                  "    console.log(\"✅ Session started:\", jsonData.data.session._id);",
+                  "}",
+                  "",
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Session started in_progress\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.session.status).to.equal('in_progress');",
+                  "    pm.expect(jsonData.data.session.progress).to.equal(0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{auth_token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"childId\": \"{{child_id}}\",\n  \"lessonId\": \"{{recommended_lesson_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/session/start",
+              "host": ["{{base_url}}"],
+              "path": ["session", "start"]
+            }
+          }
+        },
+        {
+          "name": "2. Log Activity #1 (Warm-up)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Activity logged successfully\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.activityLog).to.exist;",
+                  "    pm.expect(jsonData.data.session.progress).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{auth_token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activityIndex\": 0,\n  \"activityType\": \"warm-up\",\n  \"activityTitle\": \"Khởi động: Nhận diện số\",\n  \"isCorrect\": true,\n  \"timeTaken\": 25,\n  \"answer\": \"5\",\n  \"feedback\": \"Excellent!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/session/{{session_id}}/activity-log",
+              "host": ["{{base_url}}"],
+              "path": ["session", "{{session_id}}", "activity-log"]
+            }
+          }
+        },
+        {
+          "name": "3. Log Activity #2 (Quiz)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{auth_token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activityIndex\": 1,\n  \"activityType\": \"quiz\",\n  \"activityTitle\": \"Trắc nghiệm: Đếm đúng\",\n  \"isCorrect\": true,\n  \"timeTaken\": 35,\n  \"answer\": \"8\",\n  \"feedback\": \"Great job!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/session/{{session_id}}/activity-log",
+              "host": ["{{base_url}}"],
+              "path": ["session", "{{session_id}}", "activity-log"]
+            }
+          }
+        },
+        {
+          "name": "4. Log Activity #3 (Game)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{auth_token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activityIndex\": 2,\n  \"activityType\": \"game\",\n  \"activityTitle\": \"Mini game: Đếm và ghép\",\n  \"isCorrect\": false,\n  \"timeTaken\": 45,\n  \"answer\": \"7\",\n  \"feedback\": \"Try again!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/session/{{session_id}}/activity-log",
+              "host": ["{{base_url}}"],
+              "path": ["session", "{{session_id}}", "activity-log"]
+            }
+          }
+        },
+        {
+          "name": "5. Finish Session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Session completed with results\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.session.status).to.equal('completed');",
+                  "    pm.expect(jsonData.data.results.totalScore).to.be.above(0);",
+                  "    console.log(\"📊 Final Score:\", jsonData.data.results.totalScore);",
+                  "    console.log(\"✅ Accuracy:\", jsonData.data.results.accuracyRate + \"%\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{auth_token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/session/{{session_id}}/finish",
+              "host": ["{{base_url}}"],
+              "path": ["session", "{{session_id}}", "finish"]
+            }
+          }
+        },
+        {
+          "name": "6. Get Session Details",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Session has activity logs\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.activityLogs).to.be.an('array');",
+                  "    pm.expect(jsonData.data.summary).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{auth_token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/session/{{session_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["session", "{{session_id}}"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

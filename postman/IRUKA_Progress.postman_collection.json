@@ -1,0 +1,85 @@
+{
+  "info": {
+    "name": "IRUKA - Progress & Statistics",
+    "description": "API Collection for progress tracking",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Progress",
+      "item": [
+        {
+          "name": "1. Get Today Progress",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{auth_token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/progress/today?childId={{child_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["progress", "today"],
+              "query": [{ "key": "childId", "value": "{{child_id}}" }]
+            }
+          }
+        },
+        {
+          "name": "2. Get Progress History (7 days)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{auth_token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/progress/history?childId={{child_id}}&days=7",
+              "host": ["{{base_url}}"],
+              "path": ["progress", "history"],
+              "query": [
+                { "key": "childId", "value": "{{child_id}}" },
+                { "key": "days", "value": "7" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. Get Statistics",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{auth_token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/progress/statistics?childId={{child_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["progress", "statistics"],
+              "query": [{ "key": "childId", "value": "{{child_id}}" }]
+            }
+          }
+        },
+        {
+          "name": "4. Get Achievements",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{auth_token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/progress/achievements?childId={{child_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["progress", "achievements"],
+              "query": [{ "key": "childId", "value": "{{child_id}}" }]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
